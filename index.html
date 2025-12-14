@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en-US">
+    <head>
+        <meta charset="UTF-8" />
+        <title> Number Guessing Game </title>
+        <style>
+
+            /* Reset & base styling */
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+/* Main card */
+.content {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 35px 40px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+/* Headings */
+h1 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 2.2rem;
+  letter-spacing: 1px;
+}
+
+p {
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* Form area */
+.form {
+  margin: 25px 0;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+/* Input field */
+.guessfield {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  margin-bottom: 15px;
+}
+
+/* Submit button */
+.submitguess {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff9966, #ff5e62);
+  color: #fff;
+  font-weight: bold;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.submitguess:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.submitguess:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Results section */
+.resultParas {
+  margin-top: 20px;
+}
+
+.guesses,
+.lastResult,
+.lowOrHi {
+  margin: 10px 0;
+  font-size: 1rem;
+}
+
+/* Last result highlight */
+.lastResult {
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+/* Reset button (created in JS) */
+button {
+  margin-top: 20px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #36d1dc, #5b86e5);
+  color: #fff;
+  font-weight: bold;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+        </style>
+
+    </head>
+
+    <body>
+
+        <div class="content">
+
+        <h1> Guess the Number </h1>
+        <p> We have selected a random number from 1 to 100. See if you can guess the number correctly in 10 or fewer turns. <br>
+            We'll let you know if your guess is too high or too low after each turn. 
+        </p>
+        <div class="form">
+            <label for="guessfield"> Enter a guess </label> <br>
+            <input type="number" 
+            min="1"
+            max="100"
+            required id="guessfield"
+            class="guessfield"
+            /> <br>
+            <input type="submit"
+            value="submit guess"
+            class="submitguess" />
+        </div>
+
+        <div class="resultParas">
+            <p class="guesses"></p>
+            <p class="lastResult"></p>
+            <p class="lowOrHi"></p>
+        </div>
+
+        </div>
+
+        <script>
+            let randomNumber = 
+            Math.floor(Math.random() * 100) + 1;
+            const content =
+            document.querySelector(".content")
+            const guesses = 
+            document.querySelector(".guesses");
+            const lastResult = 
+            document.querySelector(".lastResult");
+            const lowOrHi = 
+            document.querySelector(".lowOrHi");
+
+            const submitguess =
+            document.querySelector(".submitguess");
+            const guessfield =
+            document.querySelector(".guessfield");
+
+            let guessCount = 1;
+            let resetButton;
+
+            function checkGuess() {
+                const userGuess = 
+                Number(guessfield.value);
+                if (guessCount ===1) {
+                    guesses.textContent = "Previous guesses:";
+                } 
+
+                guesses.textContent =
+                `${guesses.textContent}
+                ${userGuess}`;
+
+                if (userGuess === randomNumber) {
+                    lastResult.textContent = "Congratulations you got it right!";
+
+                    lastResult.style.backgroundColor ="green";
+                    lowOrHi.textContent = "";
+                    setGameOver();
+
+                }
+                else if (guessCount === 10) {
+                    lastResult.textContent = "!!! GAME OVER !!!";
+                    lowOrHi.textContent = "";
+                    setGameOver();
+
+                }
+                else {
+                    lastResult.textContent = "WRONG!";
+
+                    lastResult.style.backgroundColor = "red";
+                    if (userGuess < randomNumber) {
+                        lowOrHi.textContent = "last guess was too low!";
+                    } else if (userGuess > randomNumber) {
+                        lowOrHi.textContent ="last guess was too high!";
+                    }
+                }
+
+                guessCount++;
+                guessfield.value = "";
+                guessfield.focus();
+            }
+
+            submitguess.addEventListener("click", checkGuess);
+
+            function setGameOver() {
+                guessfield.disabled = true;
+                submitguess.disabled = true;
+                resetButton = 
+                document.createElement("button");
+                resetButton.textContent = "start new game";
+
+                content.append(resetButton);
+
+                resetButton.addEventListener("click", resetGame);
+            }
+
+            function resetGame() {
+                guessCount = 1;
+                const resetParas = 
+                document.querySelectorAll(".resultParas p");
+                for (const resetPara of resetParas) {
+                    resetPara.textContent ="";
+                }
+
+                resetButton.parentNode.removeChild(resetButton);
+
+                guessfield.disabled = false;
+                submitguess.disabled = false;
+                guessfield.value = "";
+                guessfield.focus();
+
+                lastResult.style.backgroundColor = "white";
+
+                randomNumber = 
+                Math.floor(Math.random() * 100) + 1;
+
+            }
+
+        </script>
+    </body>
+</html>
